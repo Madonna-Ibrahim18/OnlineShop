@@ -4,59 +4,53 @@ const API_URL = "https://fakestoreapi.com";
 
 // Get All Products
 export async function getProducts(): Promise<Product[]> {
+  try {
+    const response = await fetch(`${API_URL}/products`, {
+      next: { revalidate: 3600 },
+    });
 
-  const response = await fetch(
-   `${API_URL}/products`,
-    {
-      next: { revalidate: 3600 }
+    if (!response.ok) {
+      return [];
     }
-  );
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch products");
+    const data = await response.json();
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
   }
-
-  return response.json();
 }
-
 
 // Get Single Product
-export async function getProduct(
-  id: string
-): Promise<Product | null> {
+export async function getProduct(id: string): Promise<Product | null> {
+  try {
+    const response = await fetch(`${API_URL}/products/${id}`, {
+      next: { revalidate: 3600 },
+    });
 
-  const response = await fetch(
-    '${API_URL}/products/${id}',
-    {
-      next: { revalidate: 3600 }
+    if (response.status === 404 || !response.ok) {
+      return null;
     }
-  );
 
-  if (response.status === 404) {
+    return await response.json();
+  } catch {
     return null;
   }
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch product");
-  }
-
-  return response.json();
 }
-
 
 // Get Categories
 export async function getCategories(): Promise<string[]> {
+  try {
+    const response = await fetch(`${API_URL}/products/categories`, {
+      next: { revalidate: 3600 },
+    });
 
-  const response = await fetch(
-    '${API_URL}/products/categories',
-    {
-      next: { revalidate: 3600 }
+    if (!response.ok) {
+      return [];
     }
-  );
 
-  if (!response.ok) {
-    throw new Error("Failed to fetch categories");
+    const data = await response.json();
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
   }
-
-  return response.json();
 }
